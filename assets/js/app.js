@@ -246,7 +246,7 @@
   }
   function cardActs(it) {
     var lang = S.lang === 'en' ? 'en' : 'zh';
-    return '<div class="cacts"><button class="btn sm" type="button" data-act="copy" data-lang="' + lang + '">' + t('copyPrompt') + '</button></div>';
+    return '<div class="cacts"><button class="btn pri sm" type="button" data-act="copy" data-lang="' + lang + '">' + t('copyPrompt') + '</button></div>';
   }
   function cardMeta(it) {
     var k = kind(it), m = [];
@@ -400,6 +400,7 @@
       var q = $('#q'); q.value = S.f[tab].q || '';
       var qKey = { poses: 'qPoses', costumes: 'qCostumes', portraits: 'qPortraits', shisei: 'qShisei', characters: 'qCharacters', anime: 'qAnime', favs: 'qFavs' }[tab] || 'qFavs';
       q.placeholder = t(qKey);
+      q.setAttribute('aria-label', t('searchAria') + ' — ' + t(qKey));
       if (tab === 'favs') $('#filters').innerHTML = ''; else buildFilters();
       renderList(true);
     } else if (tab === 'recipe') renderRecipe();
@@ -428,28 +429,28 @@
     var visImgs = SH.items.filter(adultOK).reduce(function (n, p) { return n + p.a.length; }, 0);
     var h = '';
     if (S.tab === 'poses') {
-      h = '<p class="eyebrow">' + t('posesEyebrow') + '</p><h1>' + t('posesTitle') + '</h1><p class="lead">' + t('posesLead') + '</p>' +
+      h = '<h1>' + t('posesTitle') + '</h1><p class="src-id">' + t('posesEyebrow') + '</p><p class="lead">' + t('posesLead') + '</p>' +
         '<ul class="stats"><li><b>' + visP + '</b><span>' + t('statPoses') + '</span></li><li><b>' + Number(c.poseImagesPerMode).toLocaleString() + '</b><span>' + t('statLine') + '</span></li><li><b>' + Number(c.poseImagesPerMode).toLocaleString() + '</b><span>' + t('statDepth') + '</span></li><li><b>5</b><span>' + t('statAngles') + '</span></li></ul>';
     } else if (S.tab === 'costumes') {
-      h = '<p class="eyebrow">' + t('cosEyebrow') + '</p><h1>' + t('cosTitle') + '</h1><p class="lead">' + t('cosLead') + '</p>' +
+      h = '<h1>' + t('cosTitle') + '</h1><p class="src-id">' + t('cosEyebrow') + '</p><p class="lead">' + t('cosLead') + '</p>' +
         '<ul class="stats"><li><b>' + visC.toLocaleString() + '</b><span>' + t('statCosReal') + '</span></li></ul>';
     } else if (S.tab === 'anime') {
-      h = '<p class="eyebrow">' + t('aniEyebrow') + '</p><h1>' + t('aniTitle') + '</h1><p class="lead">' + t('aniLead') + '</p>' +
+      h = '<h1>' + t('aniTitle') + '</h1><p class="src-id">' + t('aniEyebrow') + '</p><p class="lead">' + t('aniLead') + '</p>' +
         '<ul class="stats"><li><b>' + visA.toLocaleString() + '</b><span>' + t('statAniSets') + '</span></li><li><b>8</b><span>' + t('statAniCats') + '</span></li></ul>';
     } else if (S.tab === 'portraits') {
-      h = '<p class="eyebrow">' + t('porEyebrow') + '</p><h1>' + t('porTitle') + '</h1><p class="lead">' + t('porLead') + '</p>' +
+      h = '<h1>' + t('porTitle') + '</h1><p class="src-id">' + t('porEyebrow') + '</p><p class="lead">' + t('porLead') + '</p>' +
         '<ul class="stats"><li><b>' + Number(c.portraits).toLocaleString() + '</b><span>' + t('statPor') + '</span></li><li><b>' + c.portraitStyles + '</b><span>' + t('statStyles') + '</span></li></ul>';
     } else if (S.tab === 'shisei') {
-      h = '<p class="eyebrow">' + t('shiEyebrow') + '</p><h1>' + t('shiTitle') + '</h1><p class="lead">' + t('shiLead') + '</p>' +
+      h = '<h1>' + t('shiTitle') + '</h1><p class="src-id">' + t('shiEyebrow') + '</p><p class="lead">' + t('shiLead') + '</p>' +
         '<ul class="stats"><li><b>' + visS + '</b><span>' + t('statShiPoses') + '</span></li><li><b>' + visImgs.toLocaleString() + '</b><span>' + t('statShiImgs') + '</span></li><li><b>CC0</b><span>CC0</span></li></ul>';
     } else if (S.tab === 'characters') {
-      h = '<p class="eyebrow">' + t('chaEyebrow') + '</p><h1>' + t('chaTitle') + '</h1><p class="lead">' + t('chaLead') + '</p>' +
+      h = '<h1>' + t('chaTitle') + '</h1><p class="src-id">' + t('chaEyebrow') + '</p><p class="lead">' + t('chaLead') + '</p>' +
         '<ul class="stats"><li><b>' + CH.items.filter(function (i) { return i.set === 'hair' && adultOK(i); }).length + '</b><span>' + t('statChaHair') + '</span></li>' +
         '<li><b>' + CH.items.filter(function (i) { return i.set === 'outfit' && adultOK(i); }).length + '</b><span>' + t('statChaOutfit') + '</span></li>' +
         '<li><b>' + CH.items.filter(function (i) { return i.set === 'pose' && adultOK(i); }).length + '</b><span>' + t('statChaPose') + '</span></li>' +
         '<li><b>' + c.charaVariants + '</b><span>' + t('statChaColor') + '</span></li></ul>';
     } else if (S.tab === 'uploads') {
-      h = '<p class="eyebrow">' + t('upEyebrow') + '</p><h1>' + t('upTitle') + '</h1><p class="lead">' + t('upLead') + '</p>';
+      h = '<h1>' + t('upTitle') + '</h1><p class="src-id">' + t('upEyebrow') + '</p><p class="lead">' + t('upLead') + '</p>';
     }
     el.innerHTML = h; el.hidden = !h;
   }
@@ -457,6 +458,7 @@
   /* ---------- detail modal ---------- */
   var M = { k: null, mode: 'line', angle: 'front' };
   var modal = $('#modal');
+  var modalReturnFocus = null;
   function openDetail(k, push) {
     var it = byKey(k); if (!it) return;
     if (!adultOK(it)) { askAdult(function () { openDetail(k, push); }); return; }
@@ -464,17 +466,33 @@
     if (kind(it) === 'pose') { M.mode = fp.mode === 'depth' ? 'depth' : 'line'; M.angle = it.a.indexOf(fp.angle) >= 0 ? fp.angle : it.a[0]; }
     else if (kind(it) === 'shi') { M.mode = (S.f.shisei && S.f.shisei.mode) || 'line'; M.angle = it.a[0]; }
     else if (kind(it) === 'chara') { M.mode = (it.line && S.f.characters && S.f.characters.line) ? 'line' : 'draw'; }
+    if (!modal.open) {
+      modalReturnFocus = document.activeElement;
+      modal.showModal();
+    }
     renderDetail();
-    if (!modal.open) modal.showModal();
+    var closeBtn = $('#modalIn').querySelector('[data-act="close"]');
+    if (closeBtn) closeBtn.focus();
     if (push !== false) history.replaceState(null, '', '#' + S.tab + '/' + encodeURIComponent(k));
   }
   function closeDetail() { if (modal.open) modal.close(); }
-  modal.addEventListener('close', function () { M.k = null; history.replaceState(null, '', '#' + S.tab); });
+  modal.addEventListener('close', function () {
+    M.k = null;
+    history.replaceState(null, '', '#' + S.tab);
+    var back = modalReturnFocus;
+    modalReturnFocus = null;
+    if (back && typeof back.focus === 'function') {
+      try { back.focus(); } catch (err) {}
+    }
+  });
   modal.addEventListener('click', function (e) { if (e.target === modal) closeDetail(); });
 
   function promptBlock(p) {
-    return '<div class="prompts"><div class="prompt"><div class="ph"><span>' + t('promptZh') + '</span><button class="btn sm" type="button" data-act="mcopy" data-lang="zh">' + t('copyZh') + '</button></div><pre>' + esc(p.zh) + '</pre></div>' +
-      '<div class="prompt"><div class="ph"><span>' + t('promptEn') + '</span><button class="btn sm" type="button" data-act="mcopy" data-lang="en">' + t('copyEn') + '</button></div><pre>' + esc(p.en) + '</pre></div></div>' +
+    return '<div class="prompt-actions">' +
+      '<button class="btn pri sm" type="button" data-act="mcopy" data-lang="zh">' + t('copyZh') + '</button>' +
+      '<button class="btn sm" type="button" data-act="mcopy" data-lang="en">' + t('copyEn') + '</button></div>' +
+      '<div class="prompts"><div class="prompt"><div class="ph"><span>' + t('promptZh') + '</span></div><pre>' + esc(p.zh) + '</pre></div>' +
+      '<div class="prompt"><div class="ph"><span>' + t('promptEn') + '</span></div><pre>' + esc(p.en) + '</pre></div></div>' +
       '<div class="tip">' + esc(L(p.tip)) + '</div>';
   }
   function srcBox(on, ttl, link, note, visCls, it) {
@@ -492,7 +510,7 @@
     var it = byKey(M.k), k = kind(it), h = '', fav = S.favs.indexOf(it.k) >= 0, inR = inRecipe(it);
     var head = function (ttl, alt, chips) {
       return '<div class="mh"><div><h2 id="mTitle">' + esc(ttl) + '</h2><div class="alt">' + esc(alt) + '</div><div class="id">' + chips + '</div></div>' +
-        '<button class="btn ghost sm x" type="button" data-act="close" aria-label="close">✕</button></div>' +
+        '<button class="btn ghost sm x" type="button" data-act="close" aria-label="' + esc(t('close')) + '">✕</button></div>' +
         '<div class="row" style="margin-top:12px"><button class="btn sm" type="button" data-act="fav">' + (fav ? '★ ' + t('unfav') : '☆ ' + t('fav')) + '</button>' +
         (k === 'shi' || k === 'chara' ? '' : '<button class="btn sm' + (inR ? ' ok' : '') + '" type="button" data-act="recipe">' + (inR ? t('inRecipe') : '+ ' + t('addRecipe')) + '</button>') + '</div>';
     };
@@ -625,8 +643,11 @@
       h += '<div class="msec"><h3>' + t('refs') + '</h3><ol class="refs">' + refs.map(function (x) {
         return '<li>' + (S.lang === 'en' ? 'Image ' : '图') + x.n + ' — ' + esc(title(x.it)) + ' <code style="font-size:11px;color:var(--tx3)">' + esc(x.it.id + (x.x || '')) + '</code> · <a href="' + esc(x.l.image) + '" target="_blank" rel="noopener">' + t('openImg') + '</a></li>'; }).join('') + '</ol></div>';
       S.recipePrompt = p;
-      h += '<div class="msec"><h3>Prompt</h3><div class="prompts"><div class="prompt"><div class="ph"><span>' + t('promptZh') + '</span><button class="btn sm" type="button" data-act="rcopy" data-lang="zh">' + t('copyZh') + '</button></div><pre>' + esc(p.zh) + '</pre></div>' +
-        '<div class="prompt"><div class="ph"><span>' + t('promptEn') + '</span><button class="btn sm" type="button" data-act="rcopy" data-lang="en">' + t('copyEn') + '</button></div><pre>' + esc(p.en) + '</pre></div></div>' +
+      h += '<div class="msec"><h3>Prompt</h3><div class="prompt-actions">' +
+        '<button class="btn pri sm" type="button" data-act="rcopy" data-lang="zh">' + t('copyZh') + '</button>' +
+        '<button class="btn sm" type="button" data-act="rcopy" data-lang="en">' + t('copyEn') + '</button></div>' +
+        '<div class="prompts"><div class="prompt"><div class="ph"><span>' + t('promptZh') + '</span></div><pre>' + esc(p.zh) + '</pre></div>' +
+        '<div class="prompt"><div class="ph"><span>' + t('promptEn') + '</span></div><pre>' + esc(p.en) + '</pre></div></div>' +
         '<div class="notice" style="margin-top:10px">' + t('noImgNote') + '</div></div>';
     } else h += '<div class="empty" style="padding:40px 10px">' + t('recipeEmpty') + '</div>';
     $('#view').innerHTML = h + '</div>';
@@ -827,10 +848,10 @@
       '<label class="btn sm" for="upImportFile">' + t('upImport') + '</label><input id="upImportFile" type="file" accept="application/json" hidden></div>' +
       '<form class="upform" id="upForm">' +
       '<label>' + t('upType') + '<select name="type"><option value="pose">' + t('upTypePose') + '</option><option value="costume">' + t('upTypeCostume') + '</option><option value="portrait">' + t('upTypePortrait') + '</option><option value="other">' + t('upTypeOther') + '</option></select></label>' +
-      '<div class="row"><label style="flex:1">' + t('upTitleZh') + '<input name="title" type="text" required></label><label style="flex:1">' + t('upTitleEn') + '<input name="titleEn" type="text"></label></div>' +
-      '<label>' + t('upTags') + '<input name="tags" type="text"></label>' +
-      '<label>' + t('upPromptZh') + '<textarea name="promptZh"></textarea></label>' +
-      '<label>' + t('upPromptEn') + '<textarea name="promptEn"></textarea></label>' +
+      '<div class="row"><label style="flex:1">' + t('upTitleZh') + '<input name="title" type="text" required autocomplete="off" spellcheck="false"></label><label style="flex:1">' + t('upTitleEn') + '<input name="titleEn" type="text" autocomplete="off" spellcheck="false"></label></div>' +
+      '<label>' + t('upTags') + '<input name="tags" type="text" autocomplete="off" spellcheck="false"></label>' +
+      '<label>' + t('upPromptZh') + '<textarea name="promptZh" autocomplete="off" spellcheck="false"></textarea></label>' +
+      '<label>' + t('upPromptEn') + '<textarea name="promptEn" autocomplete="off" spellcheck="false"></textarea></label>' +
       '<label class="chip on" style="width:fit-content"><input name="adult" type="checkbox" checked> ' + t('upAdult') + '</label>' +
       '<label>' + t('upFile') + '<div class="updrop" id="upDrop">' + t('upDrop') + '<div class="upprev" id="upPrev"></div></div><input id="upFile" name="file" type="file" accept="image/*" hidden></label>' +
       '<div class="row"><button class="btn pri" type="submit">' + t('upSubmit') + '</button></div></form></div>' + grid;
@@ -865,9 +886,19 @@
 
   /* ---------- 18+ ---------- */
   var gate = $('#gate'), gateCb = null;
-  function askAdult(cb) { gateCb = cb || null; gate.showModal(); }
+  var gateReturnFocus = null;
+  function askAdult(cb) {
+    gateCb = cb || null;
+    gateReturnFocus = document.activeElement;
+    gate.showModal();
+    var no = $('#gateNo'); if (no) no.focus();
+  }
   $('#gateYes').onclick = function () { gate.close(); setAdult(true); if (gateCb) { var f = gateCb; gateCb = null; f(); } };
   $('#gateNo').onclick = function () { gateCb = null; gate.close(); };
+  gate.addEventListener('close', function () {
+    var back = gateReturnFocus; gateReturnFocus = null;
+    if (!gateCb && back && typeof back.focus === 'function') { try { back.focus(); } catch (err) {} }
+  });
   function setAdult(v) {
     S.adult = !!v; LS.set('adult', S.adult);
     if (!S.adult && S.tab === 'uploads') { history.replaceState(null, '', '#poses'); S.tab = 'poses'; }
@@ -907,16 +938,19 @@
   $('#q').addEventListener('input', function (e) { clearTimeout(qT); var v = e.target.value; qT = setTimeout(function () { S.f[S.tab].q = v.trim(); renderList(true); }, 90); });
   document.addEventListener('keydown', function (e) {
     var tag = (e.target.tagName || '').toLowerCase();
+    var typing = tag === 'input' || tag === 'select' || tag === 'textarea';
     if (modal.open && M.k) {
+      if (typing) return;
       var it = byKey(M.k);
       if (e.key === 'ArrowDown') { e.preventDefault(); stepDetail(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); stepDetail(-1); }
-      else if (kind(it) === 'pose' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      else if ((kind(it) === 'pose' || kind(it) === 'shi') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         e.preventDefault(); var i = it.a.indexOf(M.angle) + (e.key === 'ArrowRight' ? 1 : -1); M.angle = it.a[(i + it.a.length) % it.a.length]; renderDetail();
       }
       return;
     }
-    if (e.key === '/' && tag !== 'input' && tag !== 'select' && tag !== 'textarea' && !$('#toolbar').hidden) { e.preventDefault(); $('#q').focus(); }
+    if (gate.open) return;
+    if (e.key === '/' && !typing && !$('#toolbar').hidden) { e.preventDefault(); $('#q').focus(); }
     if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('card')) openDetail(e.target.dataset.k);
   });
   $('#filters').addEventListener('click', function (e) {

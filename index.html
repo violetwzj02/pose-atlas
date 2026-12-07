@@ -60,7 +60,7 @@
     <div class="trow">
       <div class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" autocomplete="off" spellcheck="false">
+        <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search">
         <kbd>/</kbd>
       </div>
       <button type="button" class="toggle" id="modeToggle" hidden role="switch" aria-checked="false"><span class="t-a" data-i="modeLine">线稿</span><span class="t-b" data-i="modeDepth">深度图</span></button>
@@ -75,10 +75,10 @@
 <footer class="foot" id="foot"></footer>
 
 <dialog id="modal" class="modal" aria-labelledby="mTitle"><div class="modal-in" id="modalIn"></div></dialog>
-<dialog id="gate" class="modal gate">
+<dialog id="gate" class="modal gate" aria-labelledby="gateTitle" aria-describedby="gateBody">
   <div class="modal-in">
-    <h2 data-i="gateTitle">进入 18+ 模式？</h2>
-    <p data-i="gateBody">18+ 模式会显示全身性感系、上半身性感/强调系、双人系姿势，以及内衣・睡衣、性感穿搭等成人向内容，并开放上传入口。请确认你已年满 18 周岁，且所在地区允许浏览此类内容。全年龄模式可随时切回。请勿批量下载原站图片。</p>
+    <h2 id="gateTitle" data-i="gateTitle">进入 18+ 模式？</h2>
+    <p id="gateBody" data-i="gateBody">18+ 模式会显示全身性感系、上半身性感/强调系、双人系姿势，以及内衣・睡衣、性感穿搭等成人向内容，并开放上传入口。请确认你已年满 18 周岁，且所在地区允许浏览此类内容。全年龄模式可随时切回。请勿批量下载原站图片。</p>
     <div class="row end">
       <button class="btn ghost" id="gateNo" type="button" data-i="gateNo">留在全年龄</button>
       <button class="btn warn" id="gateYes" type="button" data-i="gateYes">我已年满 18 岁，进入 18+ 模式</button>
