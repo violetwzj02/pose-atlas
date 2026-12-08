@@ -10,7 +10,7 @@
     real:     { name: 'COSTUME-DB-01 衣装',     home: 'https://ai-costume-gallery.pages.dev/' },
     anime:    { name: 'COSTUME-ANIME-DB 衣装',  home: 'https://ai-costume-anime-gallery.pages.dev/' },
     portrait: { name: 'AIモデル顔データベース', home: 'https://ai-portrait-gallery.pages.dev/' },
-    shisei:   { name: 'Shisei CC0 姿势线稿',     home: 'https://shisei.indaloop.app/' },
+    shisei:   { name: 'Shisei CC0 姿势线稿',     home: 'https://shisei.indaloop.app/', media: 'https://cdn.jsdelivr.net/gh/wquguru/shisei@main/' },
     chara:    { name: 'キャラ組み立てDB',         home: 'https://charadb-2fi.pages.dev/' }
   };
   var HAIR_JA = { short: 'ショート', medium: 'ミディアム', semilong: 'セミロング', long: 'ロング' };
@@ -33,7 +33,8 @@
     shisei: function (kind, item, angle) {
       var file = item.files && item.files[angle] ? item.files[angle] : '';
       var k = kind === 'clay' || kind === 'depth' ? kind : 'line';
-      var base = SITES.shisei.home + 'images/' + k + '/';
+      var media = SITES.shisei.media || SITES.shisei.home;
+      var base = media + 'images/' + k + '/';
       return { home: SITES.shisei.home, image: file ? base + 'w900/' + file : SITES.shisei.home, thumb: file ? base + 'w300/' + file : SITES.shisei.home, search: item.id };
     },
     character: function (item, opts) {
