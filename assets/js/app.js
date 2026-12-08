@@ -192,7 +192,7 @@
     return angle && list.indexOf(angle) >= 0 ? angle : (list[0] || '');
   }
   function thumbImg(src, alt, cls) {
-    return '<img class="thumb' + (cls ? ' ' + cls : '') + '" alt="' + esc(alt) + '" src="' + esc(src) + '" width="300" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
+    return '<img class="thumb fade-in' + (cls ? ' ' + cls : '') + '" alt="' + esc(alt) + '" src="' + esc(src) + '" width="300" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
   }
   function visFail() {
     return '<div class="vis-fail" aria-hidden="true"><span>' + esc(t('thumbFail')) + '</span></div>';
@@ -399,6 +399,10 @@
     var next = S.list.slice(S.shown, S.shown + PAGE);
     g.insertAdjacentHTML('beforeend', next.map(card).join(''));
     S.shown += next.length;
+    if (window.PAFX) {
+      window.PAFX.staggerNewCards(g);
+      window.PAFX.hydrateImages(g);
+    }
   }
 
   /* ---------- views ---------- */
@@ -422,6 +426,10 @@
     else if (tab === 'uploads') renderUploads();
     else renderAbout();
     updateCounts();
+    if (window.PAFX) {
+      window.PAFX.enterView($('#view'));
+      window.PAFX.hydrateImages($('#view'));
+    }
   }
   function updateCounts() {
     $('#cnt-poses').textContent = P.items.filter(adultOK).length;
@@ -483,14 +491,22 @@
     else if (kind(it) === 'chara') { M.mode = (it.line && S.f.characters && S.f.characters.line) ? 'line' : 'draw'; }
     if (!modal.open) {
       modalReturnFocus = document.activeElement;
+      modal.classList.add('fx-js');
       modal.showModal();
+      if (window.PAFX) window.PAFX.animateModalIn(modal);
     }
     renderDetail();
+    if (window.PAFX) window.PAFX.hydrateImages($('#modalIn'));
     var closeBtn = $('#modalIn').querySelector('[data-act="close"]');
     if (closeBtn) closeBtn.focus();
     if (push !== false) history.replaceState(null, '', '#' + S.tab + '/' + encodeURIComponent(k));
   }
-  function closeDetail() { if (modal.open) modal.close(); }
+  function closeDetail() {
+    if (!modal.open) return;
+    var finish = function () { if (modal.open) modal.close(); };
+    if (window.PAFX && window.PAFX.can()) window.PAFX.animateModalOut(modal, finish);
+    else finish();
+  }
   modal.addEventListener('close', function () {
     M.k = null;
     history.replaceState(null, '', '#' + S.tab);
@@ -514,7 +530,7 @@
     var alt = it ? title(it) : ttl;
     var hasImg = !!link.image;
     var vis = '<div class="vis ' + (visCls || 'cos') + (hasImg ? '' : ' is-fail') + '">' +
-      (hasImg ? '<img class="preview" alt="' + esc(alt) + '" src="' + esc(link.image) + '" width="900" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +
+      (hasImg ? '<img class="preview fade-in" alt="' + esc(alt) + '" src="' + esc(link.image) + '" width="900" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +
       '<div class="preview-fail">' + t('previewFail') + '</div></div>';
     return '<div class="src' + (on ? ' on' : '') + '"><h4>' + ttl + '</h4>' + vis +
       '<p class="note">' + t('previewFrom') + '</p>' +
@@ -867,6 +883,10 @@
       '<label class="chip on" style="width:fit-content"><input name="adult" type="checkbox" checked> ' + t('upAdult') + '</label>' +
       '<label>' + t('upFile') + '<div class="updrop" id="upDrop">' + t('upDrop') + '<div class="upprev" id="upPrev"></div></div><input id="upFile" name="file" type="file" accept="image/*" hidden></label>' +
       '<div class="row"><button class="btn pri" type="submit">' + t('upSubmit') + '</button></div></form></div>' + grid;
+    if (window.PAFX) {
+      var ug = $('#grid');
+      if (ug) { window.PAFX.staggerNewCards(ug); window.PAFX.hydrateImages(ug); }
+    }
     var form = $('#upForm'), fileInp = $('#upFile'), drop = $('#upDrop'), prev = $('#upPrev'), picked = { file: null };
     function showPrev(file) {
       picked.file = file;
@@ -923,7 +943,7 @@
   /* ---------- chrome / i18n ---------- */
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', S.theme === 'dark' ? 'dark' : 'light');
-    var meta = $('#themeColor'); if (meta) meta.setAttribute('content', S.theme === 'dark' ? '#111111' : '#ffffff');
+    var meta = $('#themeColor'); if (meta) meta.setAttribute('content', S.theme === 'dark' ? '#100F0F' : '#F2F0E5');
   }
   function paintChrome() {
     document.documentElement.lang = S.lang === 'en' ? 'en' : 'zh-CN';
@@ -1045,7 +1065,10 @@
         var itA = byKey(cardEl.dataset.k), ang = a.dataset.v, vis = cardEl.querySelector('.vis'), img = vis && vis.querySelector('.thumb');
         if (itA && img && !vis.classList.contains('cmp')) {
           img.removeAttribute('data-fb');
+          img.removeAttribute('data-faded');
           img.classList.remove('is-fail');
+          img.classList.add('fade-in');
+          img.style.opacity = '';
           vis.classList.remove('is-fail');
           if (kind(itA) === 'shi') {
             var mdS = vis.classList.contains('depth') ? 'depth' : ((S.f.shisei && S.f.shisei.mode) || 'line');
@@ -1116,7 +1139,13 @@
     if (top) top.classList.toggle('stuck', y > 4);
     if (tb) tb.classList.toggle('stuck', y > 4);
   }, { passive: true });
-  $('#themeBtn').onclick = function () { S.theme = S.theme === 'dark' ? 'light' : 'dark'; LS.set('theme', S.theme); applyTheme(); paintChrome(); };
+  $('#themeBtn').onclick = function () {
+    S.theme = S.theme === 'dark' ? 'light' : 'dark';
+    LS.set('theme', S.theme);
+    applyTheme();
+    paintChrome();
+    if (window.PAFX) window.PAFX.themeSwap();
+  };
   var mt = $('#modeToggle');
   if (mt) mt.onclick = function () {
     fp.mode = fp.mode === 'depth' ? 'line' : 'depth';
