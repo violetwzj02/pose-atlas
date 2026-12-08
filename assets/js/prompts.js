@@ -10,7 +10,7 @@
     real:     { name: 'COSTUME-DB-01 衣装',     home: 'https://ai-costume-gallery.pages.dev/' },
     anime:    { name: 'COSTUME-ANIME-DB 衣装',  home: 'https://ai-costume-anime-gallery.pages.dev/' },
     portrait: { name: 'AIモデル顔データベース', home: 'https://ai-portrait-gallery.pages.dev/' },
-    shisei:   { name: 'Shisei CC0 姿势线稿',     home: 'https://shisei.indaloop.app/', media: 'https://cdn.jsdelivr.net/gh/wquguru/shisei@main/' },
+    shisei:   { name: 'Shisei CC0 姿势线稿',     home: 'https://shisei.indaloop.app/', media: 'https://cdn.jsdelivr.net/gh/wquguru/shisei@6e22358bab73c51eeae0615030635ace199169f8/', mirror: 'https://raw.githubusercontent.com/wquguru/shisei/6e22358bab73c51eeae0615030635ace199169f8/' },
     chara:    { name: 'キャラ組み立てDB',         home: 'https://charadb-2fi.pages.dev/' }
   };
   var HAIR_JA = { short: 'ショート', medium: 'ミディアム', semilong: 'セミロング', long: 'ロング' };
@@ -31,11 +31,13 @@
       return { home: SITES.portrait.home + h, image: SITES.portrait.home + 'img/full/' + item.id + '.png', thumb: SITES.portrait.home + 'img/thumb/' + item.id + '.webp', search: item.id };
     },
     shisei: function (kind, item, angle) {
-      var file = item.files && item.files[angle] ? item.files[angle] : '';
       var k = kind === 'clay' || kind === 'depth' ? kind : 'line';
+      /* 白模 / 深度图只有 item.m 列出的视角（上游 maps 字段）；缺的视角不拼图片地址，避免必然 404 */
+      var avail = (k === 'line' || !item.m) ? item.a : item.m;
+      var file = avail && avail.indexOf(angle) >= 0 && item.files && item.files[angle] ? item.files[angle] : '';
       var media = SITES.shisei.media || SITES.shisei.home;
       var base = media + 'images/' + k + '/';
-      return { home: SITES.shisei.home, image: file ? base + 'w900/' + file : SITES.shisei.home, thumb: file ? base + 'w300/' + file : SITES.shisei.home, search: item.id };
+      return { home: SITES.shisei.home, image: file ? base + 'w900/' + file : '', thumb: file ? base + 'w300/' + file : '', search: item.id };
     },
     character: function (item, opts) {
       opts = opts || {};

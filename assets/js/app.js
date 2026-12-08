@@ -182,6 +182,15 @@
     if (k === 'up') return (it.type || '') + (it.tags ? ' · ' + it.tags : '');
     var st = R.styles[it.st]; return L(hairBy[it.h]) + (st && st.ja ? ' · ' + L(st) : '');
   }
+  /* Shisei：线稿用 it.a；白模 / 深度图只用 it.m（上游 maps，线稿视角的子集） */
+  function shiAngles(it, mode) {
+    if ((mode === 'clay' || mode === 'depth') && it && it.m) return it.m;
+    return (it && it.a) || [];
+  }
+  function shiPick(it, mode, angle) {
+    var list = shiAngles(it, mode);
+    return angle && list.indexOf(angle) >= 0 ? angle : (list[0] || '');
+  }
   function thumbImg(src, alt, cls) {
     return '<img class="thumb' + (cls ? ' ' + cls : '') + '" alt="' + esc(alt) + '" src="' + esc(src) + '" width="300" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
   }
@@ -203,9 +212,10 @@
     }
     if (k === 'shi') {
       var md = (S.f.shisei && S.f.shisei.mode) || 'line';
-      var ang = it.a[0];
+      var ang = shiPick(it, md);
+      var src = ang ? PR.links.shisei(md, it, ang).thumb : '';
       var cls = md === 'depth' ? 'depth shi' : 'line shi';
-      return '<div class="vis ' + cls + '">' + thumbImg(PR.links.shisei(md, it, ang).thumb, ttl) + visFail() + b + '<span class="badge">' + esc(it.no) + '</span></div>';
+      return '<div class="vis ' + cls + (src ? '' : ' is-fail') + '">' + (src ? thumbImg(src, ttl) : '') + visFail() + b + '<span class="badge">' + esc(it.no) + '</span></div>';
     }
     if (k === 'chara') {
       var line = S.tab === 'characters' && S.f.characters.line && it.line;
@@ -221,9 +231,10 @@
     var k = kind(it);
     if (k === 'shi') {
       var md = (S.f.shisei && S.f.shisei.mode) || 'line';
-      var cur = it.a[0];
+      var avail = shiAngles(it, md);
+      var cur = avail[0];
       return '<div class="strip shi">' + SH.angles.map(function (a) {
-        var ok = it.a.indexOf(a.key) >= 0;
+        var ok = avail.indexOf(a.key) >= 0;
         var src = ok ? PR.links.shisei(md, it, a.key).thumb : '';
         return '<button type="button" class="' + (a.key === cur ? 'on' : '') + (ok ? '' : ' x') + '" data-act="ang" data-v="' + a.key + '"' + (ok ? '' : ' disabled') + ' title="' + esc(L(a)) + '">' +
           (ok ? '<img alt="" src="' + esc(src) + '" width="80" height="107" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '</button>';
@@ -468,7 +479,7 @@
     if (!adultOK(it)) { askAdult(function () { openDetail(k, push); }); return; }
     M.k = k;
     if (kind(it) === 'pose') { M.mode = fp.mode === 'depth' ? 'depth' : 'line'; M.angle = it.a.indexOf(fp.angle) >= 0 ? fp.angle : it.a[0]; }
-    else if (kind(it) === 'shi') { M.mode = (S.f.shisei && S.f.shisei.mode) || 'line'; M.angle = it.a[0]; }
+    else if (kind(it) === 'shi') { M.mode = (S.f.shisei && S.f.shisei.mode) || 'line'; M.angle = shiPick(it, M.mode, it.a[0]) || it.a[0]; }
     else if (kind(it) === 'chara') { M.mode = (it.line && S.f.characters && S.f.characters.line) ? 'line' : 'draw'; }
     if (!modal.open) {
       modalReturnFocus = document.activeElement;
@@ -501,13 +512,14 @@
   }
   function srcBox(on, ttl, link, note, visCls, it) {
     var alt = it ? title(it) : ttl;
-    var vis = '<div class="vis ' + (visCls || 'cos') + '">' +
-      '<img class="preview" alt="' + esc(alt) + '" src="' + esc(link.image) + '" width="900" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
+    var hasImg = !!link.image;
+    var vis = '<div class="vis ' + (visCls || 'cos') + (hasImg ? '' : ' is-fail') + '">' +
+      (hasImg ? '<img class="preview" alt="' + esc(alt) + '" src="' + esc(link.image) + '" width="900" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +
       '<div class="preview-fail">' + t('previewFail') + '</div></div>';
     return '<div class="src' + (on ? ' on' : '') + '"><h4>' + ttl + '</h4>' + vis +
       '<p class="note">' + t('previewFrom') + '</p>' +
-      '<code>' + esc(link.image) + '</code>' + (note ? '<div class="note">' + esc(note) + '</div>' : '') +
-      '<div class="row"><a class="btn pri sm" href="' + esc(link.image) + '" target="_blank" rel="noopener">' + t('openImg') + '</a>' +
+      (hasImg ? '<code>' + esc(link.image) + '</code>' : '') + (note ? '<div class="note">' + esc(note) + '</div>' : '') +
+      '<div class="row">' + (hasImg ? '<a class="btn pri sm" href="' + esc(link.image) + '" target="_blank" rel="noopener">' + t('openImg') + '</a>' : '') +
       '<button class="btn sm" type="button" data-act="home" data-home="' + esc(link.home) + '" data-id="' + esc(link.search) + '">' + t('openHome') + '</button></div></div>';
   }
   function renderDetail() {
@@ -544,12 +556,13 @@
       var ss = shiSeries[it.s];
       h += head(S.lang === 'en' ? it.en : it.zh, (S.lang === 'en' ? it.zh : it.en) + (it.ja ? ' · ' + it.ja : ''),
         '<span>' + esc(it.no) + '</span>' + tag(L(ss)) + tag(it.c) + tag('CC0 1.0') + (it.adult ? '<span class="b18" style="position:static">18+</span>' : ''));
+      var shiAvail = shiAngles(it, M.mode);
       h += '<div class="msec"><h3>' + t('angle') + '</h3><div class="row"><div class="seg">' + SH.angles.map(function (a) {
-        var miss = it.a.indexOf(a.key) < 0;
+        var miss = shiAvail.indexOf(a.key) < 0;
         return '<button type="button" data-act="ang" data-v="' + a.key + '" class="' + (M.angle === a.key ? 'on' : '') + '"' + (miss ? ' disabled title="' + esc(t('missingAngle')) + '" style="opacity:.35;cursor:not-allowed"' : '') + '>' + esc(L(a)) + '</button>'; }).join('') +
         '</div><div class="seg" style="margin-left:auto">' + ['line', 'clay', 'depth'].map(function (m) {
         return '<button type="button" data-act="mode" data-v="' + m + '" class="' + (M.mode === m ? 'on' : '') + '">' + t(m === 'line' ? 'modeLine' : m === 'clay' ? 'modeClay' : 'modeDepth') + '</button>'; }).join('') + '</div></div></div>';
-      var sl = PR.links.shisei(M.mode, it, M.angle);
+      var sl = PR.links.shisei(M.mode, it, shiPick(it, M.mode, M.angle));
       h += '<div class="msec"><h3>' + t('openSrc') + ' · ' + esc(L(shiAng[M.angle] || {})) + '</h3>' +
         srcBox(true, 'Shisei · ' + t(M.mode === 'clay' ? 'modeClay' : M.mode === 'depth' ? 'modeDepth' : 'modeLine'), sl, '', M.mode === 'depth' ? 'depth shi' : 'line shi', it) +
         '<div class="notice" style="margin-top:10px">' + t('noImgNote') + '</div></div>';
@@ -943,7 +956,8 @@
       if (e.key === 'ArrowDown') { e.preventDefault(); stepDetail(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); stepDetail(-1); }
       else if ((kind(it) === 'pose' || kind(it) === 'shi') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-        e.preventDefault(); var i = it.a.indexOf(M.angle) + (e.key === 'ArrowRight' ? 1 : -1); M.angle = it.a[(i + it.a.length) % it.a.length]; renderDetail();
+        e.preventDefault(); var angs = kind(it) === 'shi' ? shiAngles(it, M.mode) : it.a; if (!angs.length) return;
+        var i = angs.indexOf(M.angle) + (e.key === 'ArrowRight' ? 1 : -1); M.angle = angs[(i + angs.length) % angs.length]; renderDetail();
       }
       return;
     }
@@ -989,12 +1003,18 @@
     var btn = el.closest('.strip button');
     if (btn) btn.classList.add('is-fail');
   }
+  /* Shisei CC0：主源 = 官方 GitHub wquguru/shisei 固定 commit 的 jsDelivr；失败时同一路径换 raw.githubusercontent.com 再试一次 */
+  function shiseiMirrorUrl(url) {
+    var m = /^https:\/\/cdn\.jsdelivr\.net\/gh\/wquguru\/shisei@[^/?#]+\/(.+)$/.exec(url || '');
+    var mirror = PR.SITES && PR.SITES.shisei && PR.SITES.shisei.mirror;
+    return m && mirror ? mirror + m[1] : '';
+  }
   function handleImgError(el) {
     if (!el || el.tagName !== 'IMG') return;
     if (el.getAttribute('data-fb') === '1') { markImgFail(el); return; }
-    var src = el.currentSrc || el.getAttribute('src') || '';
-    var fb = archiveImgUrl(src);
-    if (fb) {
+    var src = el.getAttribute('src') || el.currentSrc || '';
+    var fb = shiseiMirrorUrl(src) || archiveImgUrl(src);
+    if (fb && fb !== src) {
       el.setAttribute('data-fb', '1');
       el.src = fb;
       return;
@@ -1067,7 +1087,7 @@
     var it = byKey(M.k), act = a.dataset.act;
     if (act === 'close') closeDetail();
     else if (act === 'ang') { M.angle = a.dataset.v; renderDetail(); }
-    else if (act === 'mode') { M.mode = a.dataset.v; renderDetail(); }
+    else if (act === 'mode') { M.mode = a.dataset.v; if (kind(it) === 'shi') M.angle = shiPick(it, M.mode, M.angle) || M.angle; renderDetail(); }
     else if (act === 'mcopy') copy(itemPrompt(it, M.mode, M.angle)[a.dataset.lang], a);
     else if (act === 'col') { cardColors[it.id] = a.dataset.v; renderDetail(); }
     else if (act === 'home') openHome(a);
