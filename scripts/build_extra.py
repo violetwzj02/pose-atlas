@@ -56,6 +56,8 @@ def build_shisei() -> dict:
     n_views = 0
     for p in raw:
         files = {a: p.get("views", {}).get(a) for a in ANGLES if p.get("views", {}).get(a)}
+        # 上游 catalog 的 maps 字段 = 白模（clay）/深度图（depth）实际存在的视角，是线稿 views 的子集
+        maps = [a for a in ANGLES if (p.get("maps") or {}).get(a)]
         if not files:
             continue
         n_views += len(files)
@@ -73,12 +75,13 @@ def build_shisei() -> dict:
             "desc": p.get("desc_en") or "",
             "a": [a for a in ANGLES if a in files],
             "files": files,
+            "m": maps,
             "adult": bool(adult),
             "rating": p.get("rating") or "general",
         })
     return {
         "home": "https://shisei.indaloop.app/",
-        "media": "https://shisei.indaloop.app/",
+        "media": "https://cdn.jsdelivr.net/gh/wquguru/shisei@6e22358bab73c51eeae0615030635ace199169f8/",
         "github": "https://github.com/wquguru/shisei",
         "license": "CC0 1.0",
         "version": "0.4.1",
