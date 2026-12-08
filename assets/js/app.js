@@ -185,6 +185,9 @@
   function thumbImg(src, alt, cls) {
     return '<img class="thumb' + (cls ? ' ' + cls : '') + '" alt="' + esc(alt) + '" src="' + esc(src) + '" width="300" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
   }
+  function visFail() {
+    return '<div class="vis-fail" aria-hidden="true"><span>' + esc(t('thumbFail')) + '</span></div>';
+  }
   function cardVis(it) {
     var k = kind(it), b = it.adult ? '<span class="b18">18+</span>' : '', ttl = title(it);
     if (k === 'pose') {
@@ -193,26 +196,26 @@
       var imgs = m === 'compare'
         ? thumbImg(PR.links.pose('line', it.id, ang).thumb, ttl, 'half') + thumbImg(PR.links.pose('depth', it.id, ang).thumb, ttl, 'half')
         : thumbImg(PR.links.pose(m === 'depth' ? 'depth' : 'line', it.id, ang).thumb, ttl);
-      return '<div class="vis ' + cls + '">' + imgs + b + '<span class="badge">' + esc(it.no) + '</span></div>';
+      return '<div class="vis ' + cls + '">' + imgs + visFail() + b + '<span class="badge">' + esc(it.no) + '</span></div>';
     }
     if (k === 'cos') {
-      return '<div class="vis cos">' + thumbImg(PR.links.costume(it.set, it.id).thumb, ttl) + b + '<span class="badge">' + esc(it.id) + '</span></div>';
+      return '<div class="vis cos">' + thumbImg(PR.links.costume(it.set, it.id).thumb, ttl) + visFail() + b + '<span class="badge">' + esc(it.id) + '</span></div>';
     }
     if (k === 'shi') {
       var md = (S.f.shisei && S.f.shisei.mode) || 'line';
       var ang = it.a[0];
       var cls = md === 'depth' ? 'depth shi' : 'line shi';
-      return '<div class="vis ' + cls + '">' + thumbImg(PR.links.shisei(md, it, ang).thumb, ttl) + b + '<span class="badge">' + esc(it.no) + '</span></div>';
+      return '<div class="vis ' + cls + '">' + thumbImg(PR.links.shisei(md, it, ang).thumb, ttl) + visFail() + b + '<span class="badge">' + esc(it.no) + '</span></div>';
     }
     if (k === 'chara') {
       var line = S.tab === 'characters' && S.f.characters.line && it.line;
-      return '<div class="vis chara">' + thumbImg(PR.links.character({ id: charaImgId(it) }, { line: line }).thumb, ttl) + b + '<span class="badge">' + esc(it.id) + '</span></div>';
+      return '<div class="vis chara">' + thumbImg(PR.links.character({ id: charaImgId(it) }, { line: line }).thumb, ttl) + visFail() + b + '<span class="badge">' + esc(it.id) + '</span></div>';
     }
     if (k === 'up') {
       var src = UP.urls[it.id] || '';
-      return '<div class="vis up">' + (src ? thumbImg(src, ttl) : '') + b + '<span class="badge">' + esc(it.id) + '</span></div>';
+      return '<div class="vis up">' + (src ? thumbImg(src, ttl) : '') + visFail() + b + '<span class="badge">' + esc(it.id) + '</span></div>';
     }
-    return '<div class="vis por">' + thumbImg(PR.links.portrait(it).thumb, ttl) + b + '<span class="badge">' + esc(it.id) + '</span></div>';
+    return '<div class="vis por">' + thumbImg(PR.links.portrait(it).thumb, ttl) + visFail() + b + '<span class="badge">' + esc(it.id) + '</span></div>';
   }
   function angleStrip(it) {
     var k = kind(it);
@@ -245,8 +248,9 @@
     }).join('') + '</div>';
   }
   function cardActs(it) {
-    var lang = S.lang === 'en' ? 'en' : 'zh';
-    return '<div class="cacts"><button class="btn pri sm" type="button" data-act="copy" data-lang="' + lang + '">' + t('copyPrompt') + '</button></div>';
+    return '<div class="cacts">' +
+      '<button class="btn pri sm" type="button" data-act="copy" data-lang="zh">' + t('copyZh') + '</button>' +
+      '<button class="btn sm" type="button" data-act="copy" data-lang="en">' + t('copyEn') + '</button></div>';
   }
   function cardMeta(it) {
     var k = kind(it), m = [];
@@ -429,28 +433,28 @@
     var visImgs = SH.items.filter(adultOK).reduce(function (n, p) { return n + p.a.length; }, 0);
     var h = '';
     if (S.tab === 'poses') {
-      h = '<h1>' + t('posesTitle') + '</h1><p class="src-id">' + t('posesEyebrow') + '</p><p class="lead">' + t('posesLead') + '</p>' +
+      h = '<h1>' + t('posesTitle') + '</h1><p class="lead">' + t('posesLead') + '</p>' +
         '<ul class="stats"><li><b>' + visP + '</b><span>' + t('statPoses') + '</span></li><li><b>' + Number(c.poseImagesPerMode).toLocaleString() + '</b><span>' + t('statLine') + '</span></li><li><b>' + Number(c.poseImagesPerMode).toLocaleString() + '</b><span>' + t('statDepth') + '</span></li><li><b>5</b><span>' + t('statAngles') + '</span></li></ul>';
     } else if (S.tab === 'costumes') {
-      h = '<h1>' + t('cosTitle') + '</h1><p class="src-id">' + t('cosEyebrow') + '</p><p class="lead">' + t('cosLead') + '</p>' +
+      h = '<h1>' + t('cosTitle') + '</h1><p class="lead">' + t('cosLead') + '</p>' +
         '<ul class="stats"><li><b>' + visC.toLocaleString() + '</b><span>' + t('statCosReal') + '</span></li></ul>';
     } else if (S.tab === 'anime') {
-      h = '<h1>' + t('aniTitle') + '</h1><p class="src-id">' + t('aniEyebrow') + '</p><p class="lead">' + t('aniLead') + '</p>' +
+      h = '<h1>' + t('aniTitle') + '</h1><p class="lead">' + t('aniLead') + '</p>' +
         '<ul class="stats"><li><b>' + visA.toLocaleString() + '</b><span>' + t('statAniSets') + '</span></li><li><b>8</b><span>' + t('statAniCats') + '</span></li></ul>';
     } else if (S.tab === 'portraits') {
-      h = '<h1>' + t('porTitle') + '</h1><p class="src-id">' + t('porEyebrow') + '</p><p class="lead">' + t('porLead') + '</p>' +
+      h = '<h1>' + t('porTitle') + '</h1><p class="lead">' + t('porLead') + '</p>' +
         '<ul class="stats"><li><b>' + Number(c.portraits).toLocaleString() + '</b><span>' + t('statPor') + '</span></li><li><b>' + c.portraitStyles + '</b><span>' + t('statStyles') + '</span></li></ul>';
     } else if (S.tab === 'shisei') {
-      h = '<h1>' + t('shiTitle') + '</h1><p class="src-id">' + t('shiEyebrow') + '</p><p class="lead">' + t('shiLead') + '</p>' +
+      h = '<h1>' + t('shiTitle') + '</h1><p class="lead">' + t('shiLead') + '</p>' +
         '<ul class="stats"><li><b>' + visS + '</b><span>' + t('statShiPoses') + '</span></li><li><b>' + visImgs.toLocaleString() + '</b><span>' + t('statShiImgs') + '</span></li><li><b>CC0</b><span>CC0</span></li></ul>';
     } else if (S.tab === 'characters') {
-      h = '<h1>' + t('chaTitle') + '</h1><p class="src-id">' + t('chaEyebrow') + '</p><p class="lead">' + t('chaLead') + '</p>' +
+      h = '<h1>' + t('chaTitle') + '</h1><p class="lead">' + t('chaLead') + '</p>' +
         '<ul class="stats"><li><b>' + CH.items.filter(function (i) { return i.set === 'hair' && adultOK(i); }).length + '</b><span>' + t('statChaHair') + '</span></li>' +
         '<li><b>' + CH.items.filter(function (i) { return i.set === 'outfit' && adultOK(i); }).length + '</b><span>' + t('statChaOutfit') + '</span></li>' +
         '<li><b>' + CH.items.filter(function (i) { return i.set === 'pose' && adultOK(i); }).length + '</b><span>' + t('statChaPose') + '</span></li>' +
         '<li><b>' + c.charaVariants + '</b><span>' + t('statChaColor') + '</span></li></ul>';
     } else if (S.tab === 'uploads') {
-      h = '<h1>' + t('upTitle') + '</h1><p class="src-id">' + t('upEyebrow') + '</p><p class="lead">' + t('upLead') + '</p>';
+      h = '<h1>' + t('upTitle') + '</h1><p class="lead">' + t('upLead') + '</p>';
     }
     el.innerHTML = h; el.hidden = !h;
   }
@@ -582,13 +586,8 @@
     }
     $('#modalIn').innerHTML = h;
     Array.prototype.forEach.call($('#modalIn').querySelectorAll('img.preview'), function (img) {
-      img.addEventListener('error', function () {
-        var box = img.closest('.vis');
-        if (box) box.classList.add('is-fail');
-      });
-      if (img.complete && img.naturalWidth === 0) {
-        var box = img.closest('.vis');
-        if (box) box.classList.add('is-fail');
+      if (img.complete && img.naturalWidth === 0 && img.getAttribute('data-fb') !== '1') {
+        handleImgError(img);
       }
     });
   }
@@ -689,7 +688,7 @@
         '<b>禁止批量下载</b>（含用工具自动抓取），以及对所取得图片的再分发、转载、销售；生成时逐张参考使用不受影响。（该条见于姿势线稿、深度、衣装各站；深度站在页首再次强调）',
         '不得用于表现真实人物或未成年人，或违反公序良俗的用途。图片为人台/AI 生成，非真实人物。',
         '人像库（あぎ）：CC0 1.0，可商用与编辑；作者请求勿再分发、转载图片本身；不得用于冒充真实人物。',
-        'Shisei 线稿（wquguru）：CC0 1.0，图片可商用、可再分发；本站仍只热链接官方缩略图，不把原图打进仓库。',
+        'Shisei 线稿（wquguru）：CC0 1.0，图片可商用、可再分发；缩略图经官方 GitHub 镜像（jsDelivr）热链加载，本站不把原图打进仓库。',
         '角色库（たき AI）：允许用于作品制作与商用；<b>禁止再分发原图及加工图</b>；不得用于真实人物或未成年人。'
       ] : [
         'Free to use; <b>allowed as references for your own works (incl. commercial use and editing)</b>; credit optional.',
@@ -697,7 +696,7 @@
         '<b>No bulk downloading</b> (incl. automated scraping) and no redistribution or sale of images so obtained; using them one at a time for generation is fine (stated on the line-art, depth and costume sites).',
         'Do not use to depict real people or minors, or for anything offensive. Figures are mannequins / AI-generated.',
         'Portrait library (あぎ): CC0 1.0, commercial use and editing allowed; the author asks not to redistribute the images; no impersonation of real people.',
-        'Shisei (wquguru): CC0 1.0; images may be used commercially and redistributed. This site still only hotlinks official thumbnails and does not vendor the originals.',
+        'Shisei (wquguru): CC0 1.0; images may be used commercially and redistributed. Thumbnails are served from the official GitHub mirror via jsDelivr; this site does not vendor the originals.',
         'Character library (たき AI): commercial works allowed; <b>do not redistribute original or edited images</b>; do not use for real people or minors.'
       ]).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
     h += '<div class="panel"><h3 style="margin-top:0">' + (zh ? '元数据来源仓库' : 'Metadata repositories') + '</h3><table><tr><th>Repo</th><th>License</th><th>' + (zh ? '用途' : 'Used for') + '</th></tr>' +
@@ -905,9 +904,7 @@
     paintChrome(); setTab(S.tab);
   }
   function requestAdult() { if (S.adult) setAdult(false); else askAdult(); }
-  $('#adultBtn').onclick = requestAdult;
-  $('#modeAdult').onclick = function () { if (!S.adult) askAdult(); };
-  $('#modeSafe').onclick = function () { if (S.adult) setAdult(false); };
+  var adultBtn = $('#adultBtn'); if (adultBtn) adultBtn.onclick = requestAdult;
   var modeOff = $('#modeOff'); if (modeOff) modeOff.onclick = function () { setAdult(false); };
 
   /* ---------- chrome / i18n ---------- */
@@ -921,10 +918,11 @@
     var bar = $('#modebar'); if (bar) bar.hidden = !S.adult;
     document.querySelectorAll('[data-i]').forEach(function (el) { el.textContent = t(el.dataset.i); });
     var b = $('#adultBtn');
-    b.setAttribute('aria-checked', S.adult ? 'true' : 'false');
-    b.title = S.adult ? t('adultShown') : t('adultHidden');
-    $('#modeSafe').setAttribute('aria-pressed', S.adult ? 'false' : 'true');
-    $('#modeAdult').setAttribute('aria-pressed', S.adult ? 'true' : 'false');
+    if (b) {
+      b.setAttribute('aria-checked', S.adult ? 'true' : 'false');
+      b.title = S.adult ? t('adultShown') : t('adultHidden');
+      b.setAttribute('aria-label', S.adult ? t('adultShown') : t('adultHidden'));
+    }
     var th = $('#themeBtn');
     th.setAttribute('aria-label', S.theme === 'dark' ? t('themeToLight') : t('themeToDark'));
     applyTheme();
@@ -976,12 +974,44 @@
   $('#filters').addEventListener('change', function (e) { if (e.target.dataset.f) { S.f[S.tab][e.target.dataset.f] = e.target.value; saveF(); renderList(true); } });
 
   function openHome(btn) { var id = btn.dataset.id; window.open(btn.dataset.home, '_blank', 'noopener'); copy(id, null, fmt(t('idCopied'), { id: id })); }
-  $('#view').addEventListener('error', function (e) {
-    var el = e.target;
-    if (!el || !el.classList || !el.classList.contains('thumb')) return;
+  function archiveImgUrl(url) {
+    if (!url || url.indexOf('web.archive.org') >= 0) return '';
+    if (/https?:\/\/ai-pose(?:-depth)?-gallery\.pages\.dev\//.test(url)) {
+      return 'https://web.archive.org/web/2im_/' + url;
+    }
+    return '';
+  }
+  function markImgFail(el) {
+    if (!el) return;
     el.classList.add('is-fail');
     var box = el.closest('.vis');
     if (box) box.classList.add('is-fail');
+    var btn = el.closest('.strip button');
+    if (btn) btn.classList.add('is-fail');
+  }
+  function handleImgError(el) {
+    if (!el || el.tagName !== 'IMG') return;
+    if (el.getAttribute('data-fb') === '1') { markImgFail(el); return; }
+    var src = el.currentSrc || el.getAttribute('src') || '';
+    var fb = archiveImgUrl(src);
+    if (fb) {
+      el.setAttribute('data-fb', '1');
+      el.src = fb;
+      return;
+    }
+    markImgFail(el);
+  }
+  $('#view').addEventListener('error', function (e) {
+    var el = e.target;
+    if (!el || el.tagName !== 'IMG') return;
+    if (!(el.classList.contains('thumb') || el.closest('.strip'))) return;
+    handleImgError(el);
+  }, true);
+  document.addEventListener('error', function (e) {
+    var el = e.target;
+    if (!el || el.tagName !== 'IMG') return;
+    if (!el.classList.contains('preview')) return;
+    handleImgError(el);
   }, true);
   $('#view').addEventListener('click', function (e) {
     var a = e.target.closest('[data-act]');
@@ -994,6 +1024,9 @@
       if (act === 'ang' && cardEl) {
         var itA = byKey(cardEl.dataset.k), ang = a.dataset.v, vis = cardEl.querySelector('.vis'), img = vis && vis.querySelector('.thumb');
         if (itA && img && !vis.classList.contains('cmp')) {
+          img.removeAttribute('data-fb');
+          img.classList.remove('is-fail');
+          vis.classList.remove('is-fail');
           if (kind(itA) === 'shi') {
             var mdS = vis.classList.contains('depth') ? 'depth' : ((S.f.shisei && S.f.shisei.mode) || 'line');
             img.src = PR.links.shisei(mdS, itA, ang).thumb;
