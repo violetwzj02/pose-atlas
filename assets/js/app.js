@@ -271,9 +271,10 @@
     return m.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
   }
   function card(it) {
-    var extra = kind(it) === 'up' ? '<div class="row" style="padding:6px 4px 0"><button class="btn sm" type="button" data-act="udel" data-id="' + esc(it.id) + '">' + t('upDel') + '</button></div>' : '';
+    var extra = kind(it) === 'up' ? '<div class="row" style="padding:0"><button class="btn sm" type="button" data-act="udel" data-id="' + esc(it.id) + '">' + t('upDel') + '</button></div>' : '';
     return '<article class="card" data-k="' + esc(it.k) + '" tabindex="0">' + cardVis(it) +
-      '<div class="info"><h3>' + esc(title(it)) + '</h3><div class="sub">' + esc(subtitle(it)) + '</div></div>' + colorDots(it) + angleStrip(it) + cardActs(it) + extra + '</article>';
+      '<div class="cap"><div class="info"><h3>' + esc(title(it)) + '</h3><div class="sub">' + esc(subtitle(it)) + '</div></div>' +
+      colorDots(it) + angleStrip(it) + cardActs(it) + extra + '</div></article>';
   }
 
   /* ---------- filters ---------- */
@@ -410,9 +411,22 @@
     S.tab = tab;
     document.querySelectorAll('#tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === tab); a.setAttribute('aria-current', a.dataset.tab === tab ? 'page' : null); });
     var list = tab === 'poses' || tab === 'costumes' || tab === 'portraits' || tab === 'shisei' || tab === 'characters' || tab === 'anime' || tab === 'favs';
-    $('#toolbar').hidden = !list;
+    var tb = $('#toolbar');
+    if (tb) {
+      tb.hidden = !list;
+      tb.classList.remove('filters-open');
+    }
     var mt = $('#modeToggle');
     if (mt) { mt.hidden = tab !== 'poses'; mt.setAttribute('aria-checked', fp.mode === 'depth' ? 'true' : 'false'); }
+    var fb = $('#filterBtn');
+    if (fb) {
+      fb.hidden = !list || tab === 'favs';
+      fb.setAttribute('aria-expanded', 'false');
+    }
+    var sw = $('#searchWrap');
+    if (sw) sw.hidden = !list;
+    var ri = $('#resultInfo');
+    if (ri && !list) ri.textContent = '';
     renderHead();
     if (list) {
       S.f[tab] = S.f[tab] || { q: '' };
@@ -1139,6 +1153,15 @@
     if (top) top.classList.toggle('stuck', y > 4);
     if (tb) tb.classList.toggle('stuck', y > 4);
   }, { passive: true });
+  var filterBtn = $('#filterBtn');
+  if (filterBtn) {
+    filterBtn.onclick = function () {
+      var tb = $('#toolbar'); if (!tb || tb.hidden) return;
+      var open = !tb.classList.contains('filters-open');
+      tb.classList.toggle('filters-open', open);
+      filterBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+  }
   $('#themeBtn').onclick = function () {
     S.theme = S.theme === 'dark' ? 'light' : 'dark';
     LS.set('theme', S.theme);

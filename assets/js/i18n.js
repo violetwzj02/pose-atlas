@@ -40,7 +40,7 @@ window.PA_I18N = {
     upFile: '图片', upDrop: '点击或拖入图片（单张，不超过 8 MB）', upSubmit: '上传到 18+ 模式',
     upEmpty: '还没有上传。用上方表单添加你的素材。', upDel: '删除', upExport: '导出备份', upImport: '导入备份',
     upOk: '已上传到 18+ 模式', upDelOk: '已删除', upErrFile: '请选择一张不超过 8 MB 的图片', upErrTitle: '请填写标题',
-    upExportOk: '备份已下载', upImportOk: '已导入 {n} 条', themeToDark: '切换到深色', themeToLight: '切换到浅色', close: '关闭', searchAria: '搜索', copyBoth: '复制 Prompt',
+    upExportOk: '备份已下载', upImportOk: '已导入 {n} 条', themeToDark: '切换到深色', themeToLight: '切换到浅色', close: '关闭', filtersBtn: '筛选', searchAria: '搜索', copyBoth: '复制 Prompt',
 
     copyPrompt: '复制 Prompt', copyTags: '复制标签', previewColor: '统一发色预览', favOnly: '只看收藏',
     modeClay: '白模', charaHair: '头发与眼睛', charaOutfit: '服装', charaPose: '姿势',
@@ -111,7 +111,7 @@ window.PA_I18N = {
     upFile: 'Image', upDrop: 'Click or drop an image (one file, 8 MB max)', upSubmit: 'Upload to 18+ mode',
     upEmpty: 'No uploads yet. Use the form above to add yours.', upDel: 'Delete', upExport: 'Export backup', upImport: 'Import backup',
     upOk: 'Uploaded to 18+ mode', upDelOk: 'Deleted', upErrFile: 'Please choose one image of 8 MB or less', upErrTitle: 'Please add a title',
-    upExportOk: 'Backup downloaded', upImportOk: 'Imported {n} items', themeToDark: 'Switch to dark', themeToLight: 'Switch to light', close: 'Close', searchAria: 'Search', copyBoth: 'Copy prompt',
+    upExportOk: 'Backup downloaded', upImportOk: 'Imported {n} items', themeToDark: 'Switch to dark', themeToLight: 'Switch to light', close: 'Close', filtersBtn: 'Filters', searchAria: 'Search', copyBoth: 'Copy prompt',
     footSrc: 'Poses & outfits: ギア (@giaaibusi) · Portraits: あぎ (@agi_aibusi) · CC0 line art: Shisei (wquguru) · Characters: たき AI (@taki_auto)', footRule: 'The original sites allow using the images as references for your own work (incl. commercial use and editing). Redistributing, reposting or reselling the images themselves (original or edited) is prohibited, as is bulk downloading (incl. automated scraping). This site does not re-host images; the list lazily loads official thumbnails, and the detail view loads one official preview. Your own uploads stay in this browser only.',
     footCode: 'Site code: MIT. Image copyright stays with the original authors and is not covered by MIT.', aboutLink: 'Full sources & license →'
   }
